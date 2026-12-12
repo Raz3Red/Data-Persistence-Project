@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
+using UnityEngine.InputSystem;
+using System.Security.Policy; // MIGRATED: New Input System namespace
 
 public class MainManager : MonoBehaviour
 {
@@ -12,6 +13,9 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public int currentScore;
+    public Text highScoreText;
+    public Text finalScoreText;
     public GameObject GameOverText;
 
     private bool m_Started = false;
@@ -57,6 +61,8 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+
+        highScoreText.text = $"Best Score : {PlayerPrefs.GetInt("SavedHighScore", 0)}";
     }
 
     private void Update()
@@ -93,5 +99,24 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        HighScoreUpdate();
+    }
+
+    public void HighScoreUpdate()
+    {
+        int savedHighScore = PlayerPrefs.GetInt("SavedHighScore", 0);
+
+        if (m_Points > savedHighScore)
+        {
+            PlayerPrefs.SetInt("SavedHighScore", m_Points);
+            PlayerPrefs.Save();
+        }
+        else
+        {
+            PlayerPrefs.SetInt("SavedHighScore", m_Points);
+        }
+
+        finalScoreText.text  = m_Points.ToString();
+        highScoreText.text = $"Best Score : {PlayerPrefs.GetInt("SavedHighScore", 0)}";
     }
 }
